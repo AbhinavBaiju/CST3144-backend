@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 
 const app = express();
 
@@ -11,9 +12,18 @@ app.use(function(req, res, next) {
   next();
 });
 
+// Serve lesson images from the images folder.
+const imagePath = path.resolve(__dirname, 'images');
+app.use('/images', express.static(imagePath));
+
 // Root route confirming the server is running.
 app.get('/', function(req, res) {
   res.send('Perch After School Club API');
+});
+
+// Return 404 for unmatched routes and missing images.
+app.use(function(req, res) {
+  res.status(404).send('File not found!');
 });
 
 app.listen(3000, function() {
