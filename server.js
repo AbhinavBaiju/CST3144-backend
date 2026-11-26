@@ -13,9 +13,19 @@ app.use(function(req, res, next) {
   next();
 });
 
-// Allow cross-origin requests from the frontend page.
-app.use(function(req, res, next) {
+// Parse incoming JSON request bodies.
+app.use(express.json());
+
+// Allow cross-origin API requests from the frontend.
+app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,OPTIONS,POST,PUT,DELETE');
+  res.setHeader('Access-Control-Allow-Headers',
+    'Origin, Accept, X-Requested-With, Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
 
   next();
 });
