@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const lessons = require('./lessonsData');
 
 const app = express();
 
@@ -12,6 +13,13 @@ app.use(function(req, res, next) {
   next();
 });
 
+// Allow cross-origin requests from the frontend page.
+app.use(function(req, res, next) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+
+  next();
+});
+
 // Serve lesson images from the images folder.
 const imagePath = path.resolve(__dirname, 'images');
 app.use('/images', express.static(imagePath));
@@ -19,6 +27,11 @@ app.use('/images', express.static(imagePath));
 // Root route confirming the server is running.
 app.get('/', function(req, res) {
   res.send('Perch After School Club API');
+});
+
+// Return all lessons as JSON.
+app.get('/lessons', function(req, res) {
+  res.send(lessons);
 });
 
 // Return 404 for unmatched routes and missing images.
