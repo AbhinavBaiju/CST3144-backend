@@ -1,6 +1,6 @@
 const express = require('express');
 const path = require('path');
-const { MongoClient } = require('mongodb');
+const { MongoClient, ObjectId } = require('mongodb');
 
 const app = express();
 
@@ -65,6 +65,24 @@ async function startServer() {
       try {
         const result = await db.collection('order').insertOne(req.body);
         res.status(201).send({ msg: 'success', insertedId: result.insertedId });
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    // Update a lesson by its id.
+    app.put('/lessons/:id', async (req, res, next) => {
+      try {
+        if (!ObjectId.isValid(req.params.id)) {
+          return res.status(400).send({ msg: 'Invalid ObjectId' });
+        }
+
+        const result = await db.collection('lesson').updateOne(
+          { _id: new ObjectId(req.params.id) },
+          { $set: req.body }
+        );
+
+        res.send(result.matchedCount === 1 ? { msg: 'success' } : { msg: 'error' });
       } catch (err) {
         next(err);
       }
