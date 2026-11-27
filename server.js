@@ -60,6 +60,30 @@ async function startServer() {
       }
     });
 
+    // Search lessons by topic, location, price or space.
+    app.get('/search', async (req, res, next) => {
+      try {
+        const query = (req.query.q || '').toLowerCase();
+        const lessons = await db.collection('lesson').find({}).toArray();
+        let results = [];
+
+        for (let i = 0; i < lessons.length; i++) {
+          let lesson = lessons[i];
+
+          if (lesson.topic.toLowerCase().indexOf(query) !== -1 ||
+            lesson.location.toLowerCase().indexOf(query) !== -1 ||
+            ('' + lesson.price).indexOf(query) !== -1 ||
+            ('' + lesson.space).indexOf(query) !== -1) {
+            results.push(lesson);
+          }
+        }
+
+        res.send(results);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     // Save a new order to the MongoDB order collection.
     app.post('/orders', async (req, res, next) => {
       try {
