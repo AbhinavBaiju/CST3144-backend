@@ -60,6 +60,16 @@ async function startServer() {
       }
     });
 
+    // Save a new order to the MongoDB order collection.
+    app.post('/orders', async (req, res, next) => {
+      try {
+        const result = await db.collection('order').insertOne(req.body);
+        res.status(201).send({ msg: 'success', insertedId: result.insertedId });
+      } catch (err) {
+        next(err);
+      }
+    });
+
     // Return 404 for unmatched routes and missing images.
     app.use(function(req, res) {
       res.status(404).send('File not found!');
