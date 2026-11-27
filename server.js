@@ -1,6 +1,6 @@
 const express = require('express');
 const path = require('path');
-const lessons = require('./lessonsData');
+const { MongoClient } = require('mongodb');
 
 const app = express();
 
@@ -34,21 +34,47 @@ app.use((req, res, next) => {
 const imagePath = path.resolve(__dirname, 'images');
 app.use('/images', express.static(imagePath));
 
-// Root route confirming the server is running.
-app.get('/', function(req, res) {
-  res.send('Perch After School Club API');
-});
+// Connect to MongoDB.
+const uri = process.env.MONGODB_URI;
+const client = new MongoClient(uri);
+let db;
 
-// Return all lessons as JSON.
-app.get('/lessons', function(req, res) {
-  res.send(lessons);
-});
+async function startServer() {
+  try {
+    await client.connect();
+    console.log('Connected successfully to MongoDB');
+    db = client.db('Webstore');
 
-// Return 404 for unmatched routes and missing images.
-app.use(function(req, res) {
-  res.status(404).send('File not found!');
-});
+    // Root route confirming the server is running.
+    app.get('/', function(req, res) {
+      res.send('Perch After School Club API');
+    });
 
-app.listen(3000, function() {
-  console.log('Express.js server running at localhost:3000');
-});
+    // Return all lessons from the MongoDB lesson collection.
+    app.get('/lessons', async (req, res, next) => {
+      try {
+        const results = await db.collection('lesson').find({}).toArray();
+        res.send(results);
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    // Return 404 for unmatched routes and missing images.
+    app.use(function(req, res) {
+      res.status(404).send('File not found!');
+    });
+
+    // Handle unexpected server errors.
+    app.use((err, req, res, next) => {
+      console.error(err);
+      res.status(500).send({ error: 'Server error' });
+    });
+
+    app.listen(3000, () => console.log('Express.js server running at localhost:3000'));
+  } catch (err) {
+    console.error('MongoDB connection failed:', err);
+  }
+}
+
+startServer();
