@@ -84,6 +84,52 @@ async function startServer() {
       }
     });
 
+    // Return all teachers from the MongoDB teacher collection.
+    app.get('/teachers', async (req, res, next) => {
+      try {
+        const results = await db.collection('teacher').find({}).toArray();
+        res.send(results);
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    // Return all lessons taught by one teacher.
+    app.get('/teachers/:id/lessons', async (req, res, next) => {
+      try {
+        const results = await db.collection('lesson').find({ teacherId: req.params.id }).toArray();
+        res.send(results);
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    // Count how many spaces have been purchased for one lesson.
+    app.get('/enrolment/:lessonid', async (req, res, next) => {
+      try {
+        if (!ObjectId.isValid(req.params.lessonid)) {
+          return res.status(400).send({ msg: 'Invalid ObjectId' });
+        }
+
+        const orders = await db.collection('order').find({}).toArray();
+        let enrolment = 0;
+
+        for (let i = 0; i < orders.length; i++) {
+          let lessonIDs = orders[i].lessonIDs || [];
+
+          for (let j = 0; j < lessonIDs.length; j++) {
+            if (lessonIDs[j] === req.params.lessonid) {
+              enrolment++;
+            }
+          }
+        }
+
+        res.send({ lessonId: req.params.lessonid, enrolment: enrolment });
+      } catch (err) {
+        next(err);
+      }
+    });
+
     // Save a new order to the MongoDB order collection.
     app.post('/orders', async (req, res, next) => {
       try {

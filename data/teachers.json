@@ -1,0 +1,27 @@
+[
+  {
+    "teacherId": "T01",
+    "firstName": "Amira",
+    "lastName": "Al-Mansoori"
+  },
+  {
+    "teacherId": "T02",
+    "firstName": "Layla",
+    "lastName": "Haddad"
+  },
+  {
+    "teacherId": "T03",
+    "firstName": "Omar",
+    "lastName": "Darwish"
+  },
+  {
+    "teacherId": "T04",
+    "firstName": "Priya",
+    "lastName": "Nair"
+  },
+  {
+    "teacherId": "T05",
+    "firstName": "Kenji",
+    "lastName": "Sato"
+  }
+]
