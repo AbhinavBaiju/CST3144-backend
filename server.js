@@ -169,7 +169,9 @@ async function startServer() {
       res.status(500).send({ error: 'Server error' });
     });
 
-    app.listen(3000, () => console.log('Express.js server running at localhost:3000'));
+    // Render chooses the port; use 3000 locally.
+    const port = process.env.PORT || 3000;
+    app.listen(port, () => console.log('Express.js server running at localhost:' + port));
   } catch (err) {
     console.error('MongoDB connection failed:', err);
   }
